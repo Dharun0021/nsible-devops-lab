@@ -1,0 +1,31 @@
+---
+- name: Configure Managed Web Server with Nginx
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Install Nginx web server
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Deploy custom production webpage
+      copy:
+        dest: /var/www/html/index.html
+        content: |
+          <h1>Automated via Jenkins + Ansible!</h1>
+          <p>Server: Managed Web Server (172.31.12.83)</p>
+      notify: Restart Nginx Service
+
+    - name: Ensure Nginx is running and enabled
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart Nginx Service
+      service:
+        name: nginx
+        state: restarted
