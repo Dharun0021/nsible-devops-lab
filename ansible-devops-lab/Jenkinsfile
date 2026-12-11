@@ -1,0 +1,19 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Dharun0021/nsible-devops-lab.git'
+            }
+        }
+
+        stage('Deploy via Ansible') {
+            steps {
+                dir('ansible-devops-lab') {
+                    sh 'ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i hosts.ini setup-web.yml'
+                }
+            }
+        }
+    }
+}
